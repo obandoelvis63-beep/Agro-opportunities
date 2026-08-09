@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Oportunidades Agroalimentarias</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #1e40af;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+        .app-card { max-width: 1100px; margin: 0 auto; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        
+        .header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+        .header h1 { font-size: 1.5rem; color: var(--primary); font-weight: 700; }
+        .header p { color: var(--text-muted); font-size: 0.875rem; }
+
+        .grid-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .field-group { display: flex; flex-direction: column; gap: 4px; }
+        .field-group label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+        .input-control { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.875rem; background: var(--surface); color: var(--text); outline: none; transition: border-color 0.2s; }
+        .input-control:focus { border-color: var(--primary); }
+
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .metric-card { background: #f1f5f9; padding: 16px; border-radius: 8px; border-left: 4px solid var(--primary); }
+        .metric-card.success { border-left-color: var(--success); }
+        .metric-card h3 { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .metric-card p { font-size: 1.25rem; font-weight: 700; color: var(--text); margin-top: 4px; }
+
+        .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
+        th { background: #f8fafc; padding: 12px 16px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: #f8fafc; }
+
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-alta { background: #dcfce7; color: #15803d; }
+        .badge-baja { background: #fee2e2; color: #b91c1c; }
+        .badge-media { background: #fef3c7; color: #b45309; }
+        .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; background: #e2e8f0; color: var(--text-muted); font-weight: 500; }
+        
+        .empty-state { text-align: center; padding: 32px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <div class="header">
+        <h1>Plataforma de Oportunidades Agroalimentarias</h1>
+        <p>Análisis de estacionalidad, ahorro proyectado y red de comercialización nacional.</p>
+    </div>
+
+    <!-- Filtros de Control -->
+    <div class="grid-filters">
+        <div class="field-group">
+            <label for="tipoSelect">Categoría</label>
+            <select id="tipoSelect" class="input-control" onchange="App.filtrar()">
+                <option value="">Todas las Categorías</option>
+                <option value="Agrícola">Agrícola (Frutas/Verduras)</option>
+                <option value="Artesanal">Artesanal / Dulces</option>
+                <option value="Procesado">Procesado Local</option>
+            </select>
+        </div>
+        <div class="field-group">
+            <label for="regionSelect">Región</label>
+            <select id="regionSelect" class="input-control" onchange="App.actualizarProvincias()">
+                <option value="">Todas las Regiones</option>
+                <option value="Costa">Costa</option>
+                <option value="Sierra">Sierra</option>
+                <option value="Oriente">Oriente</option>
+            </select>
+        </div>
+        <div class="field-group">
+            <label for="provinciaSelect">Provincia</label>
+            <select id="provinciaSelect" class="input-control" onchange="App.filtrar()">
+                <option value="">Todas las Provincias</option>
+            </select>
+        </div>
+        <div class="field-group">
+            <label for="mesSelect">Mes de Consulta</label>
+            <select id="mesSelect" class="input-control" onchange="App.filtrar()">
+                <option value="Enero">Enero</option><option value="Febrero">Febrero</option>
+                <option value="Marzo">Marzo</option><option value="Abril">Abril</option>
+                <option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+                <option value="Julio">Julio</option><option value="Agosto" selected>Agosto</option>
+                <option value="Septiembre">Septiembre</option><option value="Octubre">Octubre</option>
+                <option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
+            </select>
+        </div>
+        <div class="field-group">
+            <label for="searchInput">Búsqueda Directa</label>
+            <input type="text" id="searchInput" class="input-control" placeholder="Buscar producto o ciudad..." onkeyup="App.filtrar()">
+        </div>
+    </div>
+
+    <!-- Indicadores Clave -->
+    <div class="metrics-grid">
+        <div class="metric-card success">
+            <h3>Productos en Pico de Cosecha</h3>
+            <p id="metricOportunidades">0 Productos</p>
+        </div>
+        <div class="metric-card">
+            <h3>Rango de Ahorro Sugerido</h3>
+            <p id="metricAhorro">20% - 45%</p>
+        </div>
+    </div>
+
+    <!-- Tabla de Resultados -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto / Alimento</th>
+                    <th>Categoría</th>
+                    <th>Ubicación (Cantón / Provincia)</th>
+                    <th>Estado en el Mes</th>
+                    <th>Proyección de Ahorro</th>
+                    <th>Puntos de Venta</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+/**
+ * Arquitectura Segura y Libre de Errores (Módulo JS)
+ */
+const App = (() => {
+    // Definición territorial estructurada
+    const territorial = {
+        Costa: ["Guayas", "Manabí", "El Oro", "Los Ríos", "Esmeraldas", "Santa Elena"],
+        Sierra: ["Pichincha", "Azuay", "Tungurahua", "Loja", "Imbabura", "Chimborazo"],
+        Oriente: ["Napo", "Pastaza", "Orellana", "Sucumbíos"]
+    };
+
+    // Base de datos desacoplada y validada
+    const dataset = [
+        { id: 1, nombre: "Mango Tomy", tipo: "Agrícola", region: "Costa", provincia: "Guayas", canton: "Pedro Carbo", mesesPico: ["Octubre", "Noviembre", "Diciembre", "Enero"], mesesEscasez: ["Mayo", "Junio"], puntosVenta: "Mercado Mayorista Montebello, Ferias Cantonales" },
+        { id: 2, nombre: "Cocada Tradicional", tipo: "Artesanal", region: "Costa", provincia: "Esmeraldas", canton: "Esmeraldas", mesesPico: ["Todo el año"], mesesEscasez: [], puntosVenta: "Peaje San Mateo, Talleres de Balnearios" },
+        { id: 3, nombre: "Dulces Artesanales", tipo: "Artesanal", region: "Costa", provincia: "Manabí", canton: "Rocafuerte", mesesPico: ["Todo el año"], mesesEscasez: [], puntosVenta: "Parroquias Productivas, Centros Turísticos" },
+        { id: 4, nombre: "Pitahaya Amarilla", tipo: "Agrícola", region: "Oriente", provincia: "Pastaza", canton: "Puyo", mesesPico: ["Enero", "Febrero", "Julio", "Agosto"], mesesEscasez: ["Mayo", "Octubre"], puntosVenta: "Centros de Acopio Regionales" },
+        { id: 5, nombre: "Mora de Castilla", tipo: "Agrícola", region: "Sierra", provincia: "Tungurahua", canton: "Ambato", mesesPico: ["Octubre", "Noviembre", "Diciembre"], mesesEscasez: ["Abril", "Mayo"], puntosVenta: "Mercado Mayorista de Ambato, Plaza Pachano" },
+        { id: 6, nombre: "Queso de Hoja y Manjar", tipo: "Procesado", region: "Sierra", provincia: "Pichincha", canton: "Cayambe", mesesPico: ["Todo el año"], mesesEscasez: [], puntosVenta: "Paraderos Tradicionales, Ferias Locales" }
+    ];
+
+    // Métodos privados con manejo defensivo de errores
+    const sanitize = (str) => String(str || '').toLowerCase().trim();
+
+    return {
+        init: () => {
+            App.actualizarProvincias();
+            App.filtrar();
+        },
+
+        actualizarProvincias: () => {
+            const regSelect = document.getElementById("regionSelect");
+            const provSelect = document.getElementById("provinciaSelect");
+            
+            if (!regSelect || !provSelect) return;
+
+            const region = regSelect.value;
+            provSelect.innerHTML = '<option value="">Todas las Provincias</option>';
+
+            if (region && territorial[region]) {
+                territorial[region].forEach(prov => {
+                    const opt = document.createElement("option");
+                    opt.value = prov;
+                    opt.textContent = prov;
+                    provSelect.appendChild(opt);
+                });
+            }
+            App.filtrar();
+        },
+
+        filtrar: () => {
+            const tipo = sanitize(document.getElementById("tipoSelect")?.value);
+            const reg = sanitize(document.getElementById("regionSelect")?.value);
+            const prov = sanitize(document.getElementById("provinciaSelect")?.value);
+            const mes = document.getElementById("mesSelect")?.value || "";
+            const search = sanitize(document.getElementById("searchInput")?.value);
+
+            let picosCount = 0;
+
+            const resultados = dataset.filter(item => {
+                const matchTipo = !tipo || sanitize(item.tipo) === tipo;
+                const matchReg = !reg || sanitize(item.region) === reg;
+                const matchProv = !prov || sanitize(item.provincia) === prov;
+                const matchSearch = !search || 
+                    sanitize(item.nombre).includes(search) || 
+                    sanitize(item.canton).includes(search) || 
+                    sanitize(item.provincia).includes(search);
+
+                return matchTipo && matchReg && matchProv && matchSearch;
+            });
+
+            const tbody = document.getElementById("tableBody");
+            if (!tbody) return;
+
+            tbody.innerHTML = "";
+
+            if (resultados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No se encontraron productos que coincidan con la búsqueda.</td></tr>`;
+                document.getElementById("metricOportunidades").textContent = "0 Productos";
+                return;
+            }
+
+            resultados.forEach(item => {
+                let estadoTxt = "Producción Estanque/Regular";
+                let badgeClass = "badge-media";
+                let ahorroTxt = "10% - 15%";
+
+                if (item.mesesPico.includes(mes) || item.mesesPico.includes("Todo el año")) {
+                    estadoTxt = "Pico de Abundancia";
+                    badgeClass = "badge-alta";
+                    ahorroTxt = "30% - 50%";
+                    picosCount++;
+                } else if (item.mesesEscasez.includes(mes)) {
+                    estadoTxt = "Temporada de Escasez";
+                    badgeClass = "badge-baja";
+                    ahorroTxt = "0% (Precio Máximo)";
+                }
+
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td><strong>${item.nombre}</strong></td>
+                    <td><span class="tag">${item.tipo}</span></td>
+                    <td>${item.canton}, ${item.provincia} (${item.region})</td>
+                    <td><span class="badge ${badgeClass}">${estadoTxt}</span></td>
+                    <td><strong>${ahorroTxt}</strong></td>
+                    <td>${item.puntosVenta}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById("metricOportunidades").textContent = `${picosCount} Productos`;
+        }
+    };
+})();
+
+// Inicialización segura tras cargar el DOM
+document.addEventListener("DOMContentLoaded", App.init);
+</script>
+</body>
+</html>
